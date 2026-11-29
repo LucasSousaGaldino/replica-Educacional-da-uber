@@ -8,9 +8,9 @@ export const RECENT_PLACES = [
 ];
 
 export const PICKUP_ZONES = [
-  { label: 'Main Entrance', offset: [0.0004, 0.0003] },
-  { label: 'North Drop-off Lane', offset: [-0.0005, 0.0006] },
-  { label: 'South Gate Pickup', offset: [0.0003, -0.0006] }
+  { label: 'Entrada principal', offset: [0.0004, 0.0003] },
+  { label: 'Desembarque norte', offset: [-0.0005, 0.0006] },
+  { label: 'Embarque no portão sul', offset: [0.0003, -0.0006] }
 ];
 
 export const CATEGORIES = [
@@ -26,12 +26,12 @@ export const CATEGORIES = [
   },
   {
     id: 'uberx-share',
-    name: 'UberX Share',
+    name: 'UberX Compartilha',
     seats: null,
     base: 4.10,
     perKm: 1.45,
     etaOffset: 1,
-    promoText: 'Save up to 30% if shared',
+    promoText: 'Economize até 30% compartilhando a viagem',
     iconKey: 'uberxShare'
   },
   {
@@ -47,46 +47,46 @@ export const CATEGORIES = [
 ];
 
 export const PAYMENT_METHODS = [
-  { id: 'cash', label: 'Cash', iconKey: 'cashBill' },
+  { id: 'cash', label: 'Dinheiro', iconKey: 'cashBill' },
   { id: 'pix', label: 'Pix', iconKey: 'cashBill' },
-  { id: 'card', label: 'Card •••• 4092', iconKey: 'cashBill' }
+  { id: 'card', label: 'Cartão •••• 4092', iconKey: 'cashBill' }
 ];
 
 export const INITIAL_TRIPS = [
   {
     id: 101,
-    monthGroup: 'Feb 2023',
-    dateLabel: '4 Feb, 17:18',
-    destination: 'Oniru Private Beach, ...',
+    monthGroup: 'fevereiro de 2023',
+    dateLabel: '4 de fev. às 17:18',
+    destination: 'Shopping do Cariri',
     price: 'R$ 18,90',
-    category: 'Personal',
+    category: 'Pessoal',
     rating: 5
   },
   {
     id: 102,
-    monthGroup: 'Nov 2022',
-    dateLabel: '4 Nov, 17:18',
-    destination: 'Oniru Private Beach, ...',
+    monthGroup: 'novembro de 2022',
+    dateLabel: '4 de nov. às 17:18',
+    destination: 'Praça da Sé',
     price: 'R$ 24,50',
-    category: 'Work',
+    category: 'Trabalho',
     rating: 5
   },
   {
     id: 103,
-    monthGroup: 'Nov 2022',
-    dateLabel: '2 Nov, 09:10',
-    destination: 'Ikeja City Mall',
+    monthGroup: 'novembro de 2022',
+    dateLabel: '2 de nov. às 09:10',
+    destination: 'Rodoviária de Crato',
     price: 'R$ 15,20',
-    category: 'Work',
+    category: 'Trabalho',
     rating: 4
   },
   {
     id: 104,
-    monthGroup: 'Oct 2023',
-    dateLabel: '4 Oct, 17:18',
-    destination: 'Oniru Private Beach, ...',
+    monthGroup: 'outubro de 2023',
+    dateLabel: '4 de out. às 17:18',
+    destination: 'Aeroporto do Cariri',
     price: 'R$ 19,80',
-    category: 'Personal',
+    category: 'Pessoal',
     rating: 5
   }
 ];

@@ -26,8 +26,8 @@ const state = {
   destination: null,
   activeSlot: 'destination',
   selectedZoneIndex: 0,
-  tripPurpose: 'Personal',
-  activeTripFilter: 'All',
+  tripPurpose: 'Pessoal',
+  activeTripFilter: 'Todas',
   routeData: null,
   selectedCategory: CATEGORIES[0],
   driver: null,
@@ -59,7 +59,7 @@ document.getElementById('btn-trips-back').addEventListener('click', () => {
   document.querySelector('[data-tab="home"]').click();
 });
 
-// Top Tabs da Home: Rides vs Delivery
+// Abas superiores da tela inicial: Viagens e Entrega
 const topRides = document.getElementById('top-tab-rides');
 const topDelivery = document.getElementById('top-tab-delivery');
 
@@ -86,7 +86,7 @@ document.getElementById('btn-see-all-services').addEventListener('click', () => 
 });
 
 // ==========================================
-// MODAL SCHEDULE A TRIP (TELA 06)
+// Modal para agendar uma viagem
 // ==========================================
 const scheduleModal = document.getElementById('schedule-modal');
 
@@ -107,7 +107,7 @@ document.getElementById('btn-set-pickup-time').addEventListener('click', () => {
 });
 
 // ==========================================
-// RENDERIZAÇÃO DA HOME E MY TRIPS (TELA 07)
+// Renderização da tela inicial e do histórico de viagens
 // ==========================================
 function renderHomeRecentPlaces() {
   const container = document.getElementById('home-recent-places');
@@ -136,19 +136,19 @@ function renderHomeRecentPlaces() {
 
 function renderActivity() {
   const allTrips = Storage.getTrips();
-  const filtered = state.activeTripFilter === 'All'
+  const filtered = state.activeTripFilter === 'Todas'
     ? allTrips
     : allTrips.filter(t => t.category === state.activeTripFilter);
 
   const list = document.getElementById('activity-list');
   if (!filtered.length) {
-    list.innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">No trips in this filter.</p>`;
+    list.innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Nenhuma viagem nesta categoria.</p>`;
     return;
   }
 
-  // Agrupa por mês (ex.: Feb 2023, Nov 2022, Oct 2023) como na TELA 07
+  // Agrupa as viagens por mês
   const grouped = filtered.reduce((acc, trip) => {
-    const key = trip.monthGroup || 'Recent';
+    const key = trip.monthGroup || 'Recentes';
     if (!acc[key]) acc[key] = [];
     acc[key].push(trip);
     return acc;
@@ -267,7 +267,7 @@ function renderWaypointInputs() {
     ...state.stops.map((stop, idx) => ({
       slot: `stop-${idx}`,
       label: stop ? stop.name : '',
-      placeholder: `Add a stop`,
+      placeholder: 'Adicionar parada',
       markerHtml: `<span class="w-2 h-2 rounded-full bg-gray-700 mr-2.5 shrink-0"></span>`,
       canRemove: true,
       stopIndex: idx
@@ -377,7 +377,7 @@ document.getElementById('btn-add-stop').addEventListener('click', () => {
   validateWaypoints();
 });
 
-// TELA 05: Choose your pick-up location
+// Tela para escolher o local de embarque
 function openPickupZoneStep() {
   showRideStep('pickup-zone');
   document.getElementById('pickup-place-title').textContent = state.origin.name;
@@ -395,7 +395,7 @@ function openPickupZoneStep() {
     return `
       <button type="button" data-zone-idx="${idx}" class="zone-item w-full py-2.5 px-2 text-left rounded-lg transition ${active ? 'bg-blue-50/70' : 'hover:bg-gray-50'}">
         <p class="text-xs font-medium ${active ? 'text-blue-600 font-semibold' : 'text-gray-700'}">
-          ${state.origin.name.slice(0, 3).toUpperCase()} - Select your pickup zone -- ${z.label}
+          ${state.origin.name.slice(0, 3).toUpperCase()} - Selecione a área de embarque — ${z.label}
         </p>
       </button>
     `;
@@ -452,7 +452,7 @@ async function startRouteCalculation() {
   const waypoints = getAllWaypoints();
   showRideStep('choose-car');
   renderPaymentMethod();
-  document.getElementById('categories-list').innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Calculating road route...</p>`;
+  document.getElementById('categories-list').innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Calculando o trajeto...</p>`;
 
   try {
     const goToPicker = () => {
@@ -487,8 +487,8 @@ function renderCategories() {
     const fmtTime = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
     const timeSubline = cat.id === 'uberx-share'
-      ? `${fmtTime(dropoffDate)} - ${fmtTime(new Date(dropoffDate.getTime() + 6 * 60000))} · ${etaMins} min away`
-      : `${fmtTime(dropoffDate)} · ${etaMins} min away`;
+      ? `${fmtTime(dropoffDate)} - ${fmtTime(new Date(dropoffDate.getTime() + 6 * 60000))} · em ${etaMins} min`
+      : `${fmtTime(dropoffDate)} · em ${etaMins} min`;
 
     return `
       <button data-id="${cat.id}" type="button" class="cat-item w-full flex items-center justify-between px-4 py-3 text-left transition ${active ? 'bg-[#F3F3F3]' : 'bg-white hover:bg-gray-50'}">
@@ -509,7 +509,7 @@ function renderCategories() {
   }).join('');
 
   lucide.createIcons();
-  document.getElementById('btn-confirm-ride').textContent = `Confirm ${state.selectedCategory.name}`;
+  document.getElementById('btn-confirm-ride').textContent = `Confirmar ${state.selectedCategory.name}`;
 
   document.querySelectorAll('.cat-item').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -547,7 +547,7 @@ document.getElementById('btn-confirm-ride').addEventListener('click', () => {
     document.getElementById('driver-car').textContent = state.driver.car;
     document.getElementById('driver-plate').textContent = state.driver.plate;
     document.getElementById('driver-rating').innerHTML = `<i data-lucide="star" class="w-3 h-3 fill-black"></i> ${state.driver.rating}`;
-    document.getElementById('trip-eta').textContent = `Arriving in ${state.routeData.durationMin} min`;
+    document.getElementById('trip-eta').textContent = `Chegada em ${state.routeData.durationMin} min`;
     lucide.createIcons();
 
     showRideStep('on-trip');
