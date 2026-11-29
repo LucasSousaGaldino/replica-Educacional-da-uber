@@ -5,14 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Uber Mobile — Réplica Educacional</title>
 
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Leaflet CSS & JS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
   <style>
@@ -30,13 +27,10 @@
 </head>
 <body class="bg-neutral-900 min-h-screen flex items-center justify-center sm:p-4 select-none">
 
-  <!-- Container Mobile -->
   <div id="mobile-shell" class="w-full h-screen sm:w-[390px] sm:h-[812px] bg-white sm:rounded-[36px] sm:shadow-2xl sm:border-[6px] sm:border-neutral-800 overflow-hidden relative flex flex-col">
 
-    <!-- ÁREA DE CONTEÚDO DAS ABAS -->
     <div id="main-tabs-view" class="flex-1 overflow-y-auto no-scrollbar pb-20 bg-white">
 
-      <!-- ABA 1: HOME (Base da TELA 06) -->
       <div id="tab-home">
         <header class="pt-5 px-5 bg-white sticky top-0 z-20">
           <div class="flex items-center justify-center gap-8 border-b border-gray-100">
@@ -46,13 +40,12 @@
             </button>
             <button id="top-tab-delivery" type="button" class="pb-3 flex items-center gap-2 border-b-[3px] border-transparent font-semibold text-base text-gray-500 hover:text-black transition">
               <span data-svg="deliveryBowl" class="inline-flex items-center"></span>
-              <span>Entrega</span>
+              <span>Entregas</span>
             </button>
           </div>
         </header>
 
         <div id="home-rides-content" class="px-4 pt-4">
-          <!-- Barra "Para onde? | Agora v" -->
           <div class="bg-[#EEEEEE] rounded-full p-2 pl-4 flex items-center justify-between">
             <button id="btn-open-where-to" type="button" class="flex items-center gap-3 flex-1 text-left">
               <i data-lucide="search" class="w-5 h-5 text-black stroke-[2.5]"></i>
@@ -66,16 +59,14 @@
             </button>
           </div>
 
-          <!-- Lista de Destinos Recentes -->
           <div id="home-recent-places" class="mt-3 divide-y divide-gray-100"></div>
 
           <div class="h-2 bg-[#F3F3F3] -mx-4 my-3"></div>
 
-          <!-- Seção Sugestões -->
           <section class="py-1">
             <div class="flex items-center justify-between mb-3">
               <h2 class="text-[18px] font-bold text-black">Sugestões</h2>
-              <button id="btn-see-all-services" type="button" class="text-xs font-semibold text-gray-700 hover:text-black">Ver todas</button>
+              <button id="btn-see-all-services" type="button" class="text-xs font-semibold text-gray-700 hover:text-black">Ver tudo</button>
             </div>
 
             <div class="grid grid-cols-3 gap-2.5">
@@ -85,7 +76,7 @@
               </button>
               <button data-service="package" type="button" class="suggestion-card bg-[#F3F3F3] hover:bg-gray-200 rounded-xl p-3 flex flex-col items-center justify-between h-24 transition">
                 <span data-svg="packageBox" class="mt-1"></span>
-                <span class="text-xs font-semibold text-black">Entrega</span>
+                <span class="text-xs font-semibold text-black">Envios</span>
               </button>
               <button data-service="hourly" type="button" class="suggestion-card bg-[#F3F3F3] hover:bg-gray-200 rounded-xl p-3 flex flex-col items-center justify-between h-24 transition">
                 <span data-svg="hourlyCar" class="mt-1"></span>
@@ -96,25 +87,24 @@
 
           <div class="h-2 bg-[#F3F3F3] -mx-4 my-4"></div>
 
-          <!-- Seção Economize com a Uber -->
           <section>
-            <h2 class="text-[18px] font-bold text-black mb-3">Economize com a Uber</h2>
+            <h2 class="text-[18px] font-bold text-black mb-3">Formas de economizar com a Uber</h2>
             <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
-              <div class="min-w-[235px] shrink-0 cursor-pointer" onclick="document.getElementById('btn-open-where-to').click()">
+              <div id="card-share-ride-promo" class="min-w-[235px] shrink-0 cursor-pointer">
                 <div class="h-28 rounded-xl bg-gradient-to-r from-slate-700 to-slate-900 p-4 flex items-end justify-between text-white overflow-hidden relative">
                   <i data-lucide="users" class="w-9 h-9 text-indigo-200"></i>
-                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">UberX Compartilha</span>
+                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">UberX Share</span>
                 </div>
                 <p class="font-bold text-sm text-black mt-2 flex items-center gap-1">Compartilhe sua viagem <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></p>
-                <p class="text-xs text-gray-500">Divida a viagem e o custo</p>
+                <p class="text-xs text-gray-500">Divida o trajeto e o valor</p>
               </div>
 
-              <div class="min-w-[235px] shrink-0 cursor-pointer" onclick="document.getElementById('btn-open-where-to').click()">
+              <div id="card-multi-stop-promo" class="min-w-[235px] shrink-0 cursor-pointer">
                 <div class="h-28 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 p-4 flex items-end justify-between text-white">
                   <i data-lucide="map-pin-plus" class="w-9 h-9 text-amber-100"></i>
-                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">Várias paradas</span>
+                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">Múltiplas paradas</span>
                 </div>
-                <p class="font-bold text-sm text-black mt-2 flex items-center gap-1">Adicione uma ou duas paradas <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></p>
+                <p class="font-bold text-sm text-black mt-2 flex items-center gap-1">Adicione 1 ou 2 paradas <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></p>
                 <p class="text-xs text-gray-500">Busque amigos pelo caminho</p>
               </div>
             </div>
@@ -125,7 +115,7 @@
               <div class="z-10 max-w-[65%]">
                 <h3 class="font-bold text-base leading-snug">Um motorista, várias paradas</h3>
                 <p class="text-xs text-indigo-200 mt-3 flex items-center gap-1 font-medium">
-                  Experimente a Uber por hora <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                  Experimente Uber Por Hora <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
                 </p>
                 <div class="flex gap-1.5 mt-3">
                   <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
@@ -141,37 +131,36 @@
         <div id="home-delivery-content" class="hidden px-4 pt-4">
           <div class="bg-[#EEEEEE] rounded-full px-4 py-3 flex items-center gap-3">
             <i data-lucide="search" class="w-5 h-5 text-black"></i>
-            <span class="text-sm font-semibold text-gray-600">Comida, mercado, bebidas e mais</span>
+            <span class="text-sm font-semibold text-gray-600">Comida, mercado, bebidas, etc.</span>
           </div>
           <div class="mt-4 bg-gray-100 rounded-2xl p-4 flex items-center justify-between">
             <div>
-              <h3 class="font-bold text-base text-gray-900">Uber Eats e Entregas</h3>
-              <p class="text-xs text-gray-600 mt-1">Volte para <strong>Viagens</strong> para solicitar uma corrida pelo mapa.</p>
+              <h3 class="font-bold text-base text-gray-900">Uber Eats & Entregas</h3>
+              <p class="text-xs text-gray-600 mt-1">Volte para <strong>Viagens</strong> para solicitar corridas no mapa.</p>
             </div>
             <span data-svg="deliveryBowl" class="scale-125"></span>
           </div>
         </div>
       </div>
 
-      <!-- ABA 2: SERVIÇOS -->
       <div id="tab-services" class="hidden px-4 pt-6">
         <h1 class="text-2xl font-bold text-black mb-1">Serviços</h1>
-        <p class="text-sm text-gray-500 mb-5">Vá a qualquer lugar, receba o que precisar</p>
+        <p class="text-sm text-gray-500 mb-5">Vá para qualquer lugar, envie qualquer coisa</p>
         <div class="grid grid-cols-2 gap-3">
           <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
             <span data-svg="carIso" class="block mb-2 scale-110 origin-left"></span>
             <p class="font-bold text-sm">Viagem</p>
-            <p class="text-xs text-gray-500">Peça uma corrida agora</p>
+            <p class="text-xs text-gray-500">Peça um carro agora</p>
           </button>
           <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
             <span data-svg="packageBox" class="block mb-2"></span>
-            <p class="font-bold text-sm">Entrega</p>
-            <p class="text-xs text-gray-500">Envio no mesmo dia</p>
+            <p class="font-bold text-sm">Envios</p>
+            <p class="text-xs text-gray-500">Entregas no mesmo dia</p>
           </button>
           <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
             <span data-svg="hourlyCar" class="block mb-2"></span>
             <p class="font-bold text-sm">Por hora</p>
-            <p class="text-xs text-gray-500">Faça várias paradas</p>
+            <p class="text-xs text-gray-500">Múltiplas paradas</p>
           </button>
           <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
             <span data-svg="motoIso" class="block mb-2"></span>
@@ -181,7 +170,6 @@
         </div>
       </div>
 
-      <!-- ABA 3: ATIVIDADE — MINHAS VIAGENS (TELA 07) -->
       <div id="tab-activity" class="hidden bg-white min-h-full">
         <div class="px-4 pt-5 pb-3 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div class="flex items-center justify-between mb-4">
@@ -194,7 +182,6 @@
             <button id="btn-clear-history" type="button" class="text-xs font-semibold text-gray-400 hover:text-red-600">Limpar</button>
           </div>
 
-          <!-- Filtros: Todas | Pessoal | Trabalho -->
           <div class="flex items-center gap-2">
             <button data-trip-filter="Todas" type="button" class="trip-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition">Todas</button>
             <button data-trip-filter="Pessoal" type="button" class="trip-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F3F3F3] text-black hover:bg-gray-200 transition">Pessoal</button>
@@ -205,7 +192,6 @@
         <div id="activity-list" class="px-4 py-4 space-y-5"></div>
       </div>
 
-      <!-- ABA 4: CONTA -->
       <div id="tab-account" class="hidden px-4 pt-6">
         <div class="flex items-center justify-between mb-6">
           <div>
@@ -218,7 +204,7 @@
         </div>
 
         <div class="bg-[#F3F3F3] p-4 rounded-2xl mb-4">
-          <label class="text-xs font-bold text-gray-500 uppercase">Editar nome do perfil</label>
+          <label for="input-account-name" class="text-xs font-bold text-gray-500 uppercase">Editar nome do perfil</label>
           <div class="flex gap-2 mt-2">
             <input id="input-account-name" type="text" class="w-full bg-white rounded-xl px-3 py-2 text-sm font-medium focus:outline-none" />
             <button id="btn-save-account" type="button" class="bg-black text-white px-4 py-2 rounded-xl text-xs font-bold">Salvar</button>
@@ -228,13 +214,11 @@
         <div class="divide-y divide-gray-100 text-sm font-medium">
           <div class="py-3.5 flex items-center gap-3"><i data-lucide="shield" class="w-5 h-5"></i> Verificação de segurança</div>
           <div class="py-3.5 flex items-center gap-3"><i data-lucide="credit-card" class="w-5 h-5"></i> Carteira • Pix e cartão</div>
-          <div class="py-3.5 flex items-center gap-3"><i data-lucide="info" class="w-5 h-5"></i> Réplica Uber Mobile (Educacional)</div>
+          <div class="py-3.5 flex items-center gap-3"><i data-lucide="info" class="w-5 h-5"></i> Réplica educacional da Uber</div>
         </div>
       </div>
-
     </div>
 
-    <!-- MODAL DE AGENDAMENTO (TELA 06) -->
     <div id="schedule-modal" class="hidden absolute inset-0 bg-black/50 z-40 flex items-center justify-center p-5">
       <div class="bg-white w-full rounded-2xl p-5 shadow-2xl">
         <div class="flex items-center justify-between mb-4">
@@ -246,16 +230,16 @@
 
         <div class="divide-y divide-gray-200 border-t border-b border-gray-200 my-3">
           <div class="py-3 flex items-center justify-between">
-            <span class="text-xs font-semibold text-gray-500">Data</span>
+            <label for="schedule-date-select" class="text-xs font-semibold text-gray-500">Data</label>
             <select id="schedule-date-select" class="text-sm font-semibold text-black bg-transparent focus:outline-none cursor-pointer text-right">
-              <option value="Dom., 1 jan.">Dom., 1 jan.</option>
-              <option value="Seg., 2 jan.">Seg., 2 jan.</option>
-              <option value="Ter., 3 jan.">Ter., 3 jan.</option>
+              <option value="Dom, 1 Jan">Dom, 1 Jan</option>
+              <option value="Seg, 2 Jan">Seg, 2 Jan</option>
+              <option value="Ter, 3 Jan">Ter, 3 Jan</option>
             </select>
           </div>
 
           <div class="py-3 flex items-center justify-between">
-            <span class="text-xs font-semibold text-gray-500">Horário</span>
+            <label for="schedule-time-select" class="text-xs font-semibold text-gray-500">Horário</label>
             <select id="schedule-time-select" class="text-sm font-semibold text-black bg-transparent focus:outline-none cursor-pointer text-right">
               <option value="09:05 - 09:15">09:05 - 09:15</option>
               <option value="14:30 - 14:40">14:30 - 14:40</option>
@@ -270,7 +254,6 @@
       </div>
     </div>
 
-    <!-- NAVEGAÇÃO INFERIOR -->
     <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-2 flex items-center justify-between z-30">
       <button data-tab="home" type="button" class="nav-btn flex flex-col items-center gap-1 text-black">
         <i data-lucide="home" class="w-5 h-5 fill-current"></i>
@@ -290,40 +273,27 @@
       </button>
     </nav>
 
-    <!-- OVERLAY DE CORRIDA, MÚLTIPLAS PARADAS (TELA 04) E PICK-UP ZONE (TELA 05) -->
     <div id="ride-flow-overlay" class="hidden absolute inset-0 bg-white z-40 flex flex-col">
-
-      <!-- HEADER TELA 04 (Topo com seta voltar, campos de rota e botão +) -->
       <div id="flow-top-bar" class="hidden bg-white px-4 pt-4 pb-3 border-b border-gray-200 z-20 shadow-xs">
         <div class="flex items-start gap-2.5">
           <button id="btn-exit-ride-flow" type="button" class="mt-2 p-1.5 -ml-1 rounded-full hover:bg-gray-100 shrink-0">
             <i data-lucide="arrow-left" class="w-5 h-5 text-black"></i>
           </button>
-
           <div id="waypoints-inputs" class="flex-1 space-y-2"></div>
-
           <button id="btn-add-stop" type="button" title="Adicionar parada" class="mt-2 w-8 h-8 rounded-lg bg-[#F3F3F3] hover:bg-gray-200 flex items-center justify-center shrink-0 transition">
             <i data-lucide="plus" class="w-4 h-4 text-black"></i>
           </button>
         </div>
-
-        <p id="multi-stop-helper" class="text-[11px] text-gray-400 mt-2 pl-9">
-          Agora você pode adicionar várias paradas
-        </p>
+        <p id="multi-stop-helper" class="text-[11px] text-gray-400 mt-2 pl-9">Você pode adicionar várias paradas</p>
       </div>
 
-      <!-- Botão flutuante voltar quando o top-bar está oculto (ex.: Tela 05 / Escolher carro) -->
       <button id="btn-floating-back" type="button" class="absolute top-4 left-4 z-[1000] bg-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center">
         <i data-lucide="arrow-left" class="w-5 h-5 text-black"></i>
       </button>
 
-      <!-- Mapa -->
       <div id="map" class="w-full h-[46%] bg-gray-200 z-0"></div>
 
-      <!-- Painel Inferior -->
       <div class="flex-1 bg-white rounded-t-3xl -mt-5 z-10 shadow-2xl p-5 flex flex-col justify-between overflow-y-auto no-scrollbar">
-
-        <!-- PASSO 1: LISTA DE LOCAIS (TELA 04) -->
         <div id="step-route-picker" class="flex flex-col justify-between gap-3">
           <div>
             <p class="text-[11px] font-bold text-gray-400 uppercase mb-2" id="route-picker-label">Escolha o ponto de partida</p>
@@ -335,49 +305,38 @@
             <p class="text-[11px] font-bold text-gray-400 uppercase mb-2">Locais sugeridos</p>
             <div id="picker-places-list" class="space-y-1 max-h-44 overflow-y-auto no-scrollbar"></div>
           </div>
-
           <button id="btn-to-pickup-zone" type="button" disabled class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm disabled:bg-gray-300 disabled:cursor-not-allowed transition">
             Escolher local de embarque
           </button>
         </div>
 
-        <!-- PASSO 1B: CHOOSE YOUR PICK-UP LOCATION (TELA 05) -->
         <div id="step-pickup-zone" class="hidden flex-1 flex flex-col justify-between">
           <div>
-            <h2 class="text-base font-bold text-black text-center mb-3">Escolha o local de embarque</h2>
-
+            <h2 class="text-base font-bold text-black text-center mb-3">Escolha seu local de embarque</h2>
             <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-2">
               <div>
-                <p id="pickup-place-title" class="text-sm font-bold text-black">Ikeja City Mall</p>
+                <p id="pickup-place-title" class="text-sm font-bold text-black"></p>
                 <p id="pickup-place-sub" class="text-[11px] text-gray-400">Selecione o ponto de embarque</p>
               </div>
               <button id="btn-pickup-search-mode" type="button" class="bg-[#EEEEEE] hover:bg-gray-200 text-black text-xs font-semibold px-3.5 py-1.5 rounded-full transition">
                 Buscar
               </button>
             </div>
-
             <div id="pickup-zones-list" class="divide-y divide-gray-100"></div>
           </div>
-
           <button id="btn-confirm-pickup" type="button" class="mt-3 w-full bg-black text-white font-bold py-3.5 rounded-lg text-sm hover:bg-neutral-900 transition">
             Confirmar embarque
           </button>
         </div>
 
-        <!-- PASSO 2: ESCOLHER CATEGORIA -->
         <div id="step-choose-car" class="hidden flex-1 flex flex-col justify-between -mx-5 -mb-5">
           <div>
-            <div class="flex justify-center pt-1 pb-2">
-              <span class="w-9 h-1 rounded-full bg-gray-300"></span>
-            </div>
-
+            <div class="flex justify-center pt-1 pb-2"><span class="w-9 h-1 rounded-full bg-gray-300"></span></div>
             <p class="text-[11px] text-gray-500 text-center pb-2.5 border-b border-gray-100">
-              Os preços estão um pouco mais altos devido à alta demanda
+              Os preços podem variar conforme a demanda
             </p>
-
             <div id="categories-list" class="divide-y divide-gray-100 max-h-56 overflow-y-auto no-scrollbar"></div>
           </div>
-
           <div class="p-4 pt-2 bg-white border-t border-gray-100">
             <button id="btn-toggle-payment" type="button" class="w-full flex items-center justify-between py-2.5 px-1 text-left hover:bg-gray-50 rounded-lg transition">
               <div class="flex items-center gap-3">
@@ -386,43 +345,38 @@
               </div>
               <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
             </button>
-
             <button id="btn-confirm-ride" type="button" class="mt-2 w-full bg-black text-white font-semibold py-3.5 rounded-md text-sm hover:bg-neutral-900 transition">
-              Confirmar UberX
+              Confirmar viagem
             </button>
           </div>
         </div>
 
-        <!-- PASSO 3: PROCURANDO MOTORISTA -->
         <div id="step-searching" class="hidden text-center my-auto">
-          <h3 class="font-bold text-base text-black">Conectando você a um motorista...</h3>
-          <p class="text-xs text-gray-500 mt-1">Buscando motoristas por perto</p>
+          <h3 class="font-bold text-base text-black">Conectando a um motorista...</h3>
+          <p class="text-xs text-gray-500 mt-1">Buscando motoristas próximos</p>
           <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden my-5">
             <div class="w-1/3 h-full bg-black uber-loader"></div>
           </div>
           <button id="btn-cancel-search" type="button" class="w-full bg-gray-100 text-black font-semibold py-3 rounded-xl text-xs">Cancelar</button>
         </div>
 
-        <!-- PASSO 4: EM VIAGEM -->
         <div id="step-on-trip" class="hidden my-auto">
           <div class="flex items-center justify-between border-b border-gray-100 pb-3">
             <div>
               <span class="text-[11px] font-bold text-emerald-600 uppercase">A caminho do destino</span>
-              <h3 id="trip-eta" class="text-base font-bold text-black">Chegada em 5 min</h3>
+              <h3 id="trip-eta" class="text-base font-bold text-black">Chegando em 5 min</h3>
             </div>
-            <span id="driver-plate" class="bg-gray-100 border border-gray-300 font-mono font-bold text-xs px-2 py-1 rounded">ABC-1D23</span>
+            <span id="driver-plate" class="bg-gray-100 border border-gray-300 font-mono font-bold text-xs px-2 py-1 rounded"></span>
           </div>
           <div class="flex items-center justify-between my-4">
             <div class="flex items-center gap-3">
-              <div id="driver-initials" class="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center font-bold">CM</div>
+              <div id="driver-initials" class="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center font-bold"></div>
               <div>
-                <p id="driver-name" class="font-bold text-sm text-black">Carlos Mendes</p>
-                <p id="driver-car" class="text-xs text-gray-500">Hyundai HB20 Prata</p>
+                <p id="driver-name" class="font-bold text-sm text-black"></p>
+                <p id="driver-car" class="text-xs text-gray-500"></p>
               </div>
             </div>
-            <span id="driver-rating" class="text-xs font-bold bg-gray-100 px-2 py-1 rounded-full flex items-center gap-1">
-              <i data-lucide="star" class="w-3 h-3 fill-black"></i> 4.94
-            </span>
+            <span id="driver-rating" class="text-xs font-bold bg-gray-100 px-2 py-1 rounded-full flex items-center gap-1"></span>
           </div>
           <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
             <div id="trip-progress-bar" class="bg-black h-full w-0 transition-all duration-300"></div>
@@ -430,10 +384,9 @@
           <p id="trip-progress-label" class="text-[11px] text-gray-400 text-right mt-1">0%</p>
         </div>
 
-        <!-- PASSO 5: AVALIAÇÃO FINAL -->
         <div id="step-rate-trip" class="hidden text-center my-auto">
           <h3 class="font-bold text-base text-black">Você chegou!</h3>
-          <p class="text-xs text-gray-500 mt-1">Total pago: <strong id="final-price" class="text-black"></strong></p>
+          <p class="text-xs text-gray-500 mt-1">Valor total: <strong id="final-price" class="text-black"></strong></p>
           <div id="star-buttons" class="flex justify-center gap-2 my-4">
             <button data-star="1" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
             <button data-star="2" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
@@ -443,10 +396,8 @@
           </div>
           <button id="btn-done-trip" type="button" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm">Concluir</button>
         </div>
-
       </div>
     </div>
-
   </div>
 
   <script type="module" src="./js/app.js"></script>

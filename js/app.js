@@ -21,7 +21,7 @@ lucide.createIcons();
 const rideMap = new RideMap('map', DEFAULT_CENTER);
 
 const state = {
-  origin: null,
+  origin: RECENT_PLACES[0],
   stops: [],
   destination: null,
   activeSlot: 'destination',
@@ -34,11 +34,7 @@ const state = {
   rating: 5,
   searchTimer: null
 };
-let customSearchPlaces = [];
 
-// ==========================================
-// NAVEGAÇÃO ENTRE ABAS
-// ==========================================
 const tabs = ['home', 'services', 'activity', 'account'];
 document.querySelectorAll('.nav-btn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -59,7 +55,6 @@ document.getElementById('btn-trips-back').addEventListener('click', () => {
   document.querySelector('[data-tab="home"]').click();
 });
 
-// Abas superiores da tela inicial: Viagens e Entrega
 const topRides = document.getElementById('top-tab-rides');
 const topDelivery = document.getElementById('top-tab-delivery');
 
@@ -85,9 +80,6 @@ document.getElementById('btn-see-all-services').addEventListener('click', () => 
   document.querySelector('[data-tab="services"]').click();
 });
 
-// ==========================================
-// Modal para agendar uma viagem
-// ==========================================
 const scheduleModal = document.getElementById('schedule-modal');
 
 document.getElementById('btn-open-schedule').addEventListener('click', () => {
@@ -106,9 +98,6 @@ document.getElementById('btn-set-pickup-time').addEventListener('click', () => {
   scheduleModal.classList.add('hidden');
 });
 
-// ==========================================
-// Renderização da tela inicial e do histórico de viagens
-// ==========================================
 function renderHomeRecentPlaces() {
   const container = document.getElementById('home-recent-places');
   container.innerHTML = RECENT_PLACES.slice(0, 2).map((place, idx) => `
@@ -142,11 +131,10 @@ function renderActivity() {
 
   const list = document.getElementById('activity-list');
   if (!filtered.length) {
-    list.innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Nenhuma viagem nesta categoria.</p>`;
+    list.innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Nenhuma viagem neste filtro.</p>`;
     return;
   }
 
-  // Agrupa as viagens por mês
   const grouped = filtered.reduce((acc, trip) => {
     const key = trip.monthGroup || 'Recentes';
     if (!acc[key]) acc[key] = [];
@@ -211,9 +199,6 @@ document.getElementById('btn-clear-history').addEventListener('click', () => {
   renderActivity();
 });
 
-// ==========================================
-// FLUXO DE CORRIDA: TELA 04 + TELA 05 + CARROS
-// ==========================================
 const overlay = document.getElementById('ride-flow-overlay');
 const topBar = document.getElementById('flow-top-bar');
 const floatingBack = document.getElementById('btn-floating-back');
@@ -260,14 +245,14 @@ function renderWaypointInputs() {
     {
       slot: 'origin',
       label: state.origin ? state.origin.name : '',
-      placeholder: 'Ponto de partida',
+      placeholder: 'Local de partida',
       markerHtml: `<span class="w-2 h-2 rounded-full bg-black mr-2.5 shrink-0"></span>`,
       canRemove: false
     },
     ...state.stops.map((stop, idx) => ({
       slot: `stop-${idx}`,
       label: stop ? stop.name : '',
-      placeholder: 'Adicionar parada',
+      placeholder: `Adicionar parada ${idx + 1}`,
       markerHtml: `<span class="w-2 h-2 rounded-full bg-gray-700 mr-2.5 shrink-0"></span>`,
       canRemove: true,
       stopIndex: idx
@@ -275,7 +260,7 @@ function renderWaypointInputs() {
     {
       slot: 'destination',
       label: state.destination ? state.destination.name : '',
-      placeholder: 'Ponto de chegada',
+      placeholder: 'Para onde?',
       markerHtml: `<span class="w-2 h-2 bg-black mr-2.5 shrink-0"></span>`,
       canRemove: false
     }
@@ -306,15 +291,6 @@ function renderWaypointInputs() {
   document.querySelectorAll('.slot-box').forEach(box => {
     box.addEventListener('click', () => {
       state.activeSlot = box.dataset.slot;
-      if (box.dataset.slot === 'origin') {
-        document.getElementById('route-place-search').placeholder = 'Buscar ponto de partida';
-        document.getElementById('route-picker-label').textContent = 'Escolha o ponto de partida';
-      } else if (box.dataset.slot === 'destination') {
-        document.getElementById('route-place-search').placeholder = 'Buscar ponto de chegada';
-        document.getElementById('route-picker-label').textContent = 'Escolha o ponto de chegada';
-      } else {
-        document.getElementById('route-picker-label').textContent = 'Escolha uma parada';
-      }
       renderWaypointInputs();
     });
   });
@@ -333,8 +309,7 @@ function renderWaypointInputs() {
 
 function renderPickerPlaces() {
   const pickerList = document.getElementById('picker-places-list');
-  const places = customSearchPlaces.length ? customSearchPlaces : RECENT_PLACES;
-  pickerList.innerHTML = places.map((place, idx) => `
+  pickerList.innerHTML = RECENT_PLACES.map((place, idx) => `
     <button type="button" data-place-idx="${idx}" class="pick-place-btn w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-gray-100 text-left">
       <div class="w-7 h-7 rounded-full bg-[#EEEEEE] flex items-center justify-center shrink-0">
         <i data-lucide="map-pin" class="w-3.5 h-3.5 text-black"></i>
@@ -349,8 +324,7 @@ function renderPickerPlaces() {
 
   document.querySelectorAll('.pick-place-btn').forEach(btn => {
     btn.addEventListener('click', () => {
-      const places = customSearchPlaces.length ? customSearchPlaces : RECENT_PLACES;
-      const place = places[Number(btn.dataset.placeIdx)];
+      const place = RECENT_PLACES[Number(btn.dataset.placeIdx)];
 
       if (state.activeSlot === 'origin') {
         state.origin = place;
@@ -377,7 +351,6 @@ document.getElementById('btn-add-stop').addEventListener('click', () => {
   validateWaypoints();
 });
 
-// Tela para escolher o local de embarque
 function openPickupZoneStep() {
   showRideStep('pickup-zone');
   document.getElementById('pickup-place-title').textContent = state.origin.name;
@@ -395,7 +368,7 @@ function openPickupZoneStep() {
     return `
       <button type="button" data-zone-idx="${idx}" class="zone-item w-full py-2.5 px-2 text-left rounded-lg transition ${active ? 'bg-blue-50/70' : 'hover:bg-gray-50'}">
         <p class="text-xs font-medium ${active ? 'text-blue-600 font-semibold' : 'text-gray-700'}">
-          ${state.origin.name.slice(0, 3).toUpperCase()} - Selecione a área de embarque — ${z.label}
+          ${state.origin.name.slice(0, 3).toUpperCase()} - Selecione sua área de embarque — ${z.label}
         </p>
       </button>
     `;
@@ -424,35 +397,29 @@ document.getElementById('btn-confirm-pickup').addEventListener('click', () => {
   startRouteCalculation();
 });
 
-function openRideFlow(preselectedDest = null) {
+function openRideFlow(preselectedDest = null, startWithExtraStop = false) {
   overlay.classList.remove('hidden');
   rideMap.refreshSize();
-  state.stops = [];
-  state.origin = null;
-  state.destination = null;
-  state.activeSlot = 'origin';
-  customSearchPlaces = [];
-  document.getElementById('route-place-search').value = '';
-  document.getElementById('route-place-search').placeholder = 'Buscar ponto de partida';
-  document.getElementById('route-picker-label').textContent = 'Escolha o ponto de partida';
+  state.stops = startWithExtraStop ? [null] : [];
 
-  if (preselectedDest) {
+  if (preselectedDest && !startWithExtraStop) {
     state.destination = preselectedDest;
-    state.activeSlot = 'origin';
+    openPickupZoneStep();
   } else {
-    state.activeSlot = 'origin';
+    state.destination = preselectedDest || null;
+    state.activeSlot = startWithExtraStop ? 'stop-0' : 'destination';
+    renderWaypointInputs();
+    renderPickerPlaces();
+    validateWaypoints();
+    showRideStep('route-picker');
   }
-  renderWaypointInputs();
-  renderPickerPlaces();
-  validateWaypoints();
-  showRideStep('route-picker');
 }
 
 async function startRouteCalculation() {
   const waypoints = getAllWaypoints();
   showRideStep('choose-car');
   renderPaymentMethod();
-  document.getElementById('categories-list').innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Calculando o trajeto...</p>`;
+  document.getElementById('categories-list').innerHTML = `<p class="text-xs text-gray-400 py-6 text-center">Calculando rota nas vias...</p>`;
 
   try {
     const goToPicker = () => {
@@ -487,8 +454,8 @@ function renderCategories() {
     const fmtTime = (d) => `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 
     const timeSubline = cat.id === 'uberx-share'
-      ? `${fmtTime(dropoffDate)} - ${fmtTime(new Date(dropoffDate.getTime() + 6 * 60000))} · em ${etaMins} min`
-      : `${fmtTime(dropoffDate)} · em ${etaMins} min`;
+      ? `${fmtTime(dropoffDate)} - ${fmtTime(new Date(dropoffDate.getTime() + 6 * 60000))} · ${etaMins} min de distância`
+      : `${fmtTime(dropoffDate)} · ${etaMins} min de distância`;
 
     return `
       <button data-id="${cat.id}" type="button" class="cat-item w-full flex items-center justify-between px-4 py-3 text-left transition ${active ? 'bg-[#F3F3F3]' : 'bg-white hover:bg-gray-50'}">
@@ -522,6 +489,15 @@ function renderCategories() {
 document.getElementById('btn-open-where-to').addEventListener('click', () => openRideFlow());
 document.querySelectorAll('.suggestion-card').forEach(card => {
   card.addEventListener('click', () => openRideFlow());
+});
+
+document.getElementById('card-share-ride-promo').addEventListener('click', () => {
+  state.selectedCategory = CATEGORIES.find(c => c.id === 'uberx-share') || CATEGORIES[0];
+  openRideFlow();
+});
+
+document.getElementById('card-multi-stop-promo').addEventListener('click', () => {
+  openRideFlow(null, true);
 });
 
 document.getElementById('btn-exit-ride-flow').addEventListener('click', () => {
@@ -598,40 +574,5 @@ document.getElementById('btn-done-trip').addEventListener('click', () => {
   overlay.classList.add('hidden');
 });
 
-// Inicialização
 renderHomeRecentPlaces();
 renderAccount();
-
-const routePlaceSearch = document.getElementById('route-place-search');
-let placeSearchTimer = null;
-
-routePlaceSearch.addEventListener('input', () => {
-  const query = routePlaceSearch.value.trim();
-  clearTimeout(placeSearchTimer);
-
-  if (query.length < 3) {
-    customSearchPlaces = [];
-    renderPickerPlaces();
-    return;
-  }
-
-  placeSearchTimer = setTimeout(async () => {
-    try {
-      const url = `https://nominatim.openstreetmap.org/search?format=json&addressdetails=1&limit=6&accept-language=pt-BR&q=${encodeURIComponent(query)}`;
-      const response = await fetch(url, {
-        headers: { 'Accept': 'application/json' }
-      });
-      const results = await response.json();
-      customSearchPlaces = results.map((item) => ({
-        name: item.name || item.display_name.split(',')[0],
-        address: item.display_name,
-        coords: [Number(item.lat), Number(item.lon)]
-      }));
-      renderPickerPlaces();
-    } catch (error) {
-      customSearchPlaces = [];
-      document.getElementById('picker-places-list').innerHTML =
-        '<p class="text-xs text-gray-400 py-3 text-center">Não foi possível buscar este endereço.</p>';
-    }
-  }, 500);
-});

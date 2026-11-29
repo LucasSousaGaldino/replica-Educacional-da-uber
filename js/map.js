@@ -3,7 +3,7 @@ export class RideMap {
     this.map = L.map(elementId, { zoomControl: false, maxZoom: 19 }).setView(center, 15);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      attribution: '&copy; OpenStreetMap',
+      attribution: '&copy; OpenStreetMap contributors',
       maxZoom: 19
     }).addTo(this.map);
 
