@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Uber Mobile — Réplica Educacional</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Leaflet CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    body { font-family: 'Inter', sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .leaflet-control-attribution { font-size: 9px; opacity: 0.6; }
+    @keyframes slideLoader {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(250%); }
+    }
+    .uber-loader { animation: slideLoader 1.4s infinite ease-in-out; }
+  </style>
+</head>
+<body class="bg-neutral-900 min-h-screen flex items-center justify-center sm:p-4 select-none">
+
+  <!-- Container Mobile -->
+  <div id="mobile-shell" class="w-full h-screen sm:w-[390px] sm:h-[812px] bg-white sm:rounded-[36px] sm:shadow-2xl sm:border-[6px] sm:border-neutral-800 overflow-hidden relative flex flex-col">
+
+    <!-- ÁREA DE CONTEÚDO DAS ABAS -->
+    <div id="main-tabs-view" class="flex-1 overflow-y-auto no-scrollbar pb-20 bg-white">
+
+      <!-- ABA 1: HOME (Base da TELA 06) -->
+      <div id="tab-home">
+        <header class="pt-5 px-5 bg-white sticky top-0 z-20">
+          <div class="flex items-center justify-center gap-8 border-b border-gray-100">
+            <button id="top-tab-rides" type="button" class="pb-3 flex items-center gap-2 border-b-[3px] border-black font-bold text-base text-black transition">
+              <span data-svg="carIso" class="inline-flex items-center"></span>
+              <span>Rides</span>
+            </button>
+            <button id="top-tab-delivery" type="button" class="pb-3 flex items-center gap-2 border-b-[3px] border-transparent font-semibold text-base text-gray-500 hover:text-black transition">
+              <span data-svg="deliveryBowl" class="inline-flex items-center"></span>
+              <span>Delivery</span>
+            </button>
+          </div>
+        </header>
+
+        <div id="home-rides-content" class="px-4 pt-4">
+          <!-- Barra "Where to? | Now v" -->
+          <div class="bg-[#EEEEEE] rounded-full p-2 pl-4 flex items-center justify-between">
+            <button id="btn-open-where-to" type="button" class="flex items-center gap-3 flex-1 text-left">
+              <i data-lucide="search" class="w-5 h-5 text-black stroke-[2.5]"></i>
+              <span class="text-[17px] font-semibold text-gray-700">Where to?</span>
+            </button>
+            <div class="h-6 w-[1px] bg-gray-300 mx-2"></div>
+            <button id="btn-open-schedule" type="button" class="bg-white rounded-full px-3 py-1.5 flex items-center gap-1.5 text-xs font-semibold text-black shadow-xs">
+              <i data-lucide="clock" class="w-3.5 h-3.5 fill-black text-white"></i>
+              <span id="schedule-label">Now</span>
+              <i data-lucide="chevron-down" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+
+          <!-- Lista de Destinos Recentes -->
+          <div id="home-recent-places" class="mt-3 divide-y divide-gray-100"></div>
+
+          <div class="h-2 bg-[#F3F3F3] -mx-4 my-3"></div>
+
+          <!-- Seção Suggestions -->
+          <section class="py-1">
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-[18px] font-bold text-black">Suggestions</h2>
+              <button id="btn-see-all-services" type="button" class="text-xs font-semibold text-gray-700 hover:text-black">See all</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5">
+              <button data-service="uberx" type="button" class="suggestion-card bg-[#F3F3F3] hover:bg-gray-200 rounded-xl p-3 flex flex-col items-center justify-between h-24 transition">
+                <span data-svg="carIso" class="mt-2 scale-125"></span>
+                <span class="text-xs font-semibold text-black">Ride</span>
+              </button>
+              <button data-service="package" type="button" class="suggestion-card bg-[#F3F3F3] hover:bg-gray-200 rounded-xl p-3 flex flex-col items-center justify-between h-24 transition">
+                <span data-svg="packageBox" class="mt-1"></span>
+                <span class="text-xs font-semibold text-black">Package</span>
+              </button>
+              <button data-service="hourly" type="button" class="suggestion-card bg-[#F3F3F3] hover:bg-gray-200 rounded-xl p-3 flex flex-col items-center justify-between h-24 transition">
+                <span data-svg="hourlyCar" class="mt-1"></span>
+                <span class="text-xs font-semibold text-black">Hourly</span>
+              </button>
+            </div>
+          </section>
+
+          <div class="h-2 bg-[#F3F3F3] -mx-4 my-4"></div>
+
+          <!-- Seção Ways to save with Uber -->
+          <section>
+            <h2 class="text-[18px] font-bold text-black mb-3">Ways to save with Uber</h2>
+            <div class="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+              <div class="min-w-[235px] shrink-0 cursor-pointer" onclick="document.getElementById('btn-open-where-to').click()">
+                <div class="h-28 rounded-xl bg-gradient-to-r from-slate-700 to-slate-900 p-4 flex items-end justify-between text-white overflow-hidden relative">
+                  <i data-lucide="users" class="w-9 h-9 text-indigo-200"></i>
+                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">UberX Share</span>
+                </div>
+                <p class="font-bold text-sm text-black mt-2 flex items-center gap-1">Share your ride <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></p>
+                <p class="text-xs text-gray-500">Share the ride, share the cost</p>
+              </div>
+
+              <div class="min-w-[235px] shrink-0 cursor-pointer" onclick="document.getElementById('btn-open-where-to').click()">
+                <div class="h-28 rounded-xl bg-gradient-to-r from-red-700 to-amber-600 p-4 flex items-end justify-between text-white">
+                  <i data-lucide="map-pin-plus" class="w-9 h-9 text-amber-100"></i>
+                  <span class="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">Multi-stop</span>
+                </div>
+                <p class="font-bold text-sm text-black mt-2 flex items-center gap-1">Add a stop or 2 <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></p>
+                <p class="text-xs text-gray-500">Pick up friends along the way</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="my-4">
+            <div onclick="document.getElementById('btn-open-where-to').click()" class="bg-[#10194E] rounded-2xl p-4 text-white flex items-center justify-between cursor-pointer relative overflow-hidden">
+              <div class="z-10 max-w-[65%]">
+                <h3 class="font-bold text-base leading-snug">One driver, many stops</h3>
+                <p class="text-xs text-indigo-200 mt-3 flex items-center gap-1 font-medium">
+                  Try Uber Hourly <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </p>
+                <div class="flex gap-1.5 mt-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+                  <span class="w-1.5 h-1.5 rounded-full bg-white/40"></span>
+                </div>
+              </div>
+              <span data-svg="planeTail" class="-mr-4 -mb-4"></span>
+            </div>
+          </section>
+        </div>
+
+        <div id="home-delivery-content" class="hidden px-4 pt-4">
+          <div class="bg-[#EEEEEE] rounded-full px-4 py-3 flex items-center gap-3">
+            <i data-lucide="search" class="w-5 h-5 text-black"></i>
+            <span class="text-sm font-semibold text-gray-600">Food, groceries, drinks, etc.</span>
+          </div>
+          <div class="mt-4 bg-gray-100 rounded-2xl p-4 flex items-center justify-between">
+            <div>
+              <h3 class="font-bold text-base text-gray-900">Uber Eats & Delivery</h3>
+              <p class="text-xs text-gray-600 mt-1">Volta para <strong>Rides</strong> para solicitar viagens no mapa.</p>
+            </div>
+            <span data-svg="deliveryBowl" class="scale-125"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABA 2: SERVICES -->
+      <div id="tab-services" class="hidden px-4 pt-6">
+        <h1 class="text-2xl font-bold text-black mb-1">Services</h1>
+        <p class="text-sm text-gray-500 mb-5">Go anywhere, get anything</p>
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
+            <span data-svg="carIso" class="block mb-2 scale-110 origin-left"></span>
+            <p class="font-bold text-sm">Ride</p>
+            <p class="text-xs text-gray-500">Request a trip now</p>
+          </button>
+          <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
+            <span data-svg="packageBox" class="block mb-2"></span>
+            <p class="font-bold text-sm">Package</p>
+            <p class="text-xs text-gray-500">Same-day delivery</p>
+          </button>
+          <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
+            <span data-svg="hourlyCar" class="block mb-2"></span>
+            <p class="font-bold text-sm">Hourly</p>
+            <p class="text-xs text-gray-500">Multiple stops</p>
+          </button>
+          <button onclick="document.getElementById('btn-open-where-to').click()" type="button" class="bg-[#F3F3F3] p-4 rounded-2xl text-left hover:bg-gray-200 transition">
+            <span data-svg="motoIso" class="block mb-2"></span>
+            <p class="font-bold text-sm">Uber Moto</p>
+            <p class="text-xs text-gray-500">Beat the traffic</p>
+          </button>
+        </div>
+      </div>
+
+      <!-- ABA 3: ACTIVITY — MY TRIPS (TELA 07) -->
+      <div id="tab-activity" class="hidden bg-white min-h-full">
+        <div class="px-4 pt-5 pb-3 border-b border-gray-100 sticky top-0 bg-white z-10">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-3">
+              <button id="btn-trips-back" type="button" class="p-1.5 -ml-1.5 rounded-full hover:bg-gray-100">
+                <i data-lucide="arrow-left" class="w-5 h-5 text-black"></i>
+              </button>
+              <h1 class="text-2xl font-bold text-black">My Trips</h1>
+            </div>
+            <button id="btn-clear-history" type="button" class="text-xs font-semibold text-gray-400 hover:text-red-600">Limpar</button>
+          </div>
+
+          <!-- Filtros: All | Personal | Work -->
+          <div class="flex items-center gap-2">
+            <button data-trip-filter="All" type="button" class="trip-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-black text-white transition">All</button>
+            <button data-trip-filter="Personal" type="button" class="trip-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F3F3F3] text-black hover:bg-gray-200 transition">Personal</button>
+            <button data-trip-filter="Work" type="button" class="trip-filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-[#F3F3F3] text-black hover:bg-gray-200 transition">Work</button>
+          </div>
+        </div>
+
+        <div id="activity-list" class="px-4 py-4 space-y-5"></div>
+      </div>
+
+      <!-- ABA 4: ACCOUNT -->
+      <div id="tab-account" class="hidden px-4 pt-6">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h1 id="account-user-name" class="text-2xl font-bold text-black">Lucas Galdino</h1>
+            <div class="inline-flex items-center gap-1 bg-gray-100 px-2.5 py-1 rounded-full text-xs font-bold mt-1">
+              <i data-lucide="star" class="w-3.5 h-3.5 fill-black"></i> 4.95
+            </div>
+          </div>
+          <div id="account-avatar" class="w-16 h-16 rounded-full bg-black text-white flex items-center justify-center text-2xl font-bold">L</div>
+        </div>
+
+        <div class="bg-[#F3F3F3] p-4 rounded-2xl mb-4">
+          <label class="text-xs font-bold text-gray-500 uppercase">Editar nome do perfil</label>
+          <div class="flex gap-2 mt-2">
+            <input id="input-account-name" type="text" class="w-full bg-white rounded-xl px-3 py-2 text-sm font-medium focus:outline-none" />
+            <button id="btn-save-account" type="button" class="bg-black text-white px-4 py-2 rounded-xl text-xs font-bold">Salvar</button>
+          </div>
+        </div>
+
+        <div class="divide-y divide-gray-100 text-sm font-medium">
+          <div class="py-3.5 flex items-center gap-3"><i data-lucide="shield" class="w-5 h-5"></i> Safety Checkup</div>
+          <div class="py-3.5 flex items-center gap-3"><i data-lucide="credit-card" class="w-5 h-5"></i> Wallet • Pix & Cartão</div>
+          <div class="py-3.5 flex items-center gap-3"><i data-lucide="info" class="w-5 h-5"></i> Uber Mobile Clone (Educacional)</div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- MODAL SCHEDULE A TRIP (TELA 06) -->
+    <div id="schedule-modal" class="hidden absolute inset-0 bg-black/50 z-40 flex items-center justify-center p-5">
+      <div class="bg-white w-full rounded-2xl p-5 shadow-2xl">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-black">Schedule a trip</h2>
+          <button id="btn-close-schedule" type="button" class="p-1 rounded-full hover:bg-gray-100">
+            <i data-lucide="x" class="w-4 h-4 text-black"></i>
+          </button>
+        </div>
+
+        <div class="divide-y divide-gray-200 border-t border-b border-gray-200 my-3">
+          <div class="py-3 flex items-center justify-between">
+            <span class="text-xs font-semibold text-gray-500">Date</span>
+            <select id="schedule-date-select" class="text-sm font-semibold text-black bg-transparent focus:outline-none cursor-pointer text-right">
+              <option value="Sun, 1 Jan">Sun, 1 Jan</option>
+              <option value="Mon, 2 Jan">Mon, 2 Jan</option>
+              <option value="Tue, 3 Jan">Tue, 3 Jan</option>
+            </select>
+          </div>
+
+          <div class="py-3 flex items-center justify-between">
+            <span class="text-xs font-semibold text-gray-500">Time</span>
+            <select id="schedule-time-select" class="text-sm font-semibold text-black bg-transparent focus:outline-none cursor-pointer text-right">
+              <option value="09:05 - 09:15">09:05 - 09:15</option>
+              <option value="14:30 - 14:40">14:30 - 14:40</option>
+              <option value="18:00 - 18:10">18:00 - 18:10</option>
+            </select>
+          </div>
+        </div>
+
+        <button id="btn-set-pickup-time" type="button" class="mt-4 w-full bg-black text-white font-semibold py-3.5 rounded-lg text-sm hover:bg-neutral-900 transition">
+          Set pick-up time
+        </button>
+      </div>
+    </div>
+
+    <!-- BOTTOM NAVIGATION BAR -->
+    <nav id="bottom-nav" class="absolute bottom-0 left-0 right-0 bg-white border-t border-gray-200 px-6 py-2 flex items-center justify-between z-30">
+      <button data-tab="home" type="button" class="nav-btn flex flex-col items-center gap-1 text-black">
+        <i data-lucide="home" class="w-5 h-5 fill-current"></i>
+        <span class="text-[11px] font-semibold">Home</span>
+      </button>
+      <button data-tab="services" type="button" class="nav-btn flex flex-col items-center gap-1 text-gray-400">
+        <i data-lucide="layout-grid" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium">Services</span>
+      </button>
+      <button data-tab="activity" type="button" class="nav-btn flex flex-col items-center gap-1 text-gray-400">
+        <i data-lucide="receipt" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium">Activity</span>
+      </button>
+      <button data-tab="account" type="button" class="nav-btn flex flex-col items-center gap-1 text-gray-400">
+        <i data-lucide="user" class="w-5 h-5"></i>
+        <span class="text-[11px] font-medium">Account</span>
+      </button>
+    </nav>
+
+    <!-- OVERLAY DE CORRIDA, MÚLTIPLAS PARADAS (TELA 04) E PICK-UP ZONE (TELA 05) -->
+    <div id="ride-flow-overlay" class="hidden absolute inset-0 bg-white z-40 flex flex-col">
+
+      <!-- HEADER TELA 04 (Topo com seta voltar, campos de rota e botão +) -->
+      <div id="flow-top-bar" class="hidden bg-white px-4 pt-4 pb-3 border-b border-gray-200 z-20 shadow-xs">
+        <div class="flex items-start gap-2.5">
+          <button id="btn-exit-ride-flow" type="button" class="mt-2 p-1.5 -ml-1 rounded-full hover:bg-gray-100 shrink-0">
+            <i data-lucide="arrow-left" class="w-5 h-5 text-black"></i>
+          </button>
+
+          <div id="waypoints-inputs" class="flex-1 space-y-2"></div>
+
+          <button id="btn-add-stop" type="button" title="Adicionar parada" class="mt-2 w-8 h-8 rounded-lg bg-[#F3F3F3] hover:bg-gray-200 flex items-center justify-center shrink-0 transition">
+            <i data-lucide="plus" class="w-4 h-4 text-black"></i>
+          </button>
+        </div>
+
+        <p id="multi-stop-helper" class="text-[11px] text-gray-400 mt-2 pl-9">
+          Now you can add multiple stops
+        </p>
+      </div>
+
+      <!-- Botão flutuante voltar quando o top-bar está oculto (ex.: Tela 05 / Escolher carro) -->
+      <button id="btn-floating-back" type="button" class="absolute top-4 left-4 z-[1000] bg-white w-10 h-10 rounded-full shadow-lg flex items-center justify-center">
+        <i data-lucide="arrow-left" class="w-5 h-5 text-black"></i>
+      </button>
+
+      <!-- Mapa -->
+      <div id="map" class="w-full h-[46%] bg-gray-200 z-0"></div>
+
+      <!-- Painel Inferior -->
+      <div class="flex-1 bg-white rounded-t-3xl -mt-5 z-10 shadow-2xl p-5 flex flex-col justify-between overflow-y-auto no-scrollbar">
+
+        <!-- PASSO 1: LISTA DE LOCAIS (TELA 04) -->
+        <div id="step-route-picker" class="flex flex-col justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-bold text-gray-400 uppercase mb-2" id="route-picker-label">Escolha o ponto de partida</p>
+            <div class="relative mb-2">
+              <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+              <input id="route-place-search" type="text" autocomplete="off" placeholder="Buscar endereço ou lugar"
+                class="w-full bg-[#F3F3F3] rounded-xl py-2.5 pl-9 pr-3 text-xs text-black font-medium focus:outline-none focus:ring-1 focus:ring-black" />
+            </div>
+            <p class="text-[11px] font-bold text-gray-400 uppercase mb-2">Locais sugeridos</p>
+            <div id="picker-places-list" class="space-y-1 max-h-44 overflow-y-auto no-scrollbar"></div>
+          </div>
+
+          <button id="btn-to-pickup-zone" type="button" disabled class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm disabled:bg-gray-300 disabled:cursor-not-allowed transition">
+            Choose pick-up location
+          </button>
+        </div>
+
+        <!-- PASSO 1B: CHOOSE YOUR PICK-UP LOCATION (TELA 05) -->
+        <div id="step-pickup-zone" class="hidden flex-1 flex flex-col justify-between">
+          <div>
+            <h2 class="text-base font-bold text-black text-center mb-3">Choose your pick-up location</h2>
+
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-2">
+              <div>
+                <p id="pickup-place-title" class="text-sm font-bold text-black">Ikeja City Mall</p>
+                <p id="pickup-place-sub" class="text-[11px] text-gray-400">Select boarding spot</p>
+              </div>
+              <button id="btn-pickup-search-mode" type="button" class="bg-[#EEEEEE] hover:bg-gray-200 text-black text-xs font-semibold px-3.5 py-1.5 rounded-full transition">
+                Search
+              </button>
+            </div>
+
+            <div id="pickup-zones-list" class="divide-y divide-gray-100"></div>
+          </div>
+
+          <button id="btn-confirm-pickup" type="button" class="mt-3 w-full bg-black text-white font-bold py-3.5 rounded-lg text-sm hover:bg-neutral-900 transition">
+            Confirm pick-up
+          </button>
+        </div>
+
+        <!-- PASSO 2: ESCOLHER CATEGORIA -->
+        <div id="step-choose-car" class="hidden flex-1 flex flex-col justify-between -mx-5 -mb-5">
+          <div>
+            <div class="flex justify-center pt-1 pb-2">
+              <span class="w-9 h-1 rounded-full bg-gray-300"></span>
+            </div>
+
+            <p class="text-[11px] text-gray-500 text-center pb-2.5 border-b border-gray-100">
+              Fares are slightly higher due to increased demand
+            </p>
+
+            <div id="categories-list" class="divide-y divide-gray-100 max-h-56 overflow-y-auto no-scrollbar"></div>
+          </div>
+
+          <div class="p-4 pt-2 bg-white border-t border-gray-100">
+            <button id="btn-toggle-payment" type="button" class="w-full flex items-center justify-between py-2.5 px-1 text-left hover:bg-gray-50 rounded-lg transition">
+              <div class="flex items-center gap-3">
+                <span id="payment-icon-slot"></span>
+                <span id="payment-label" class="text-sm font-semibold text-black">Cash</span>
+              </div>
+              <i data-lucide="chevron-right" class="w-4 h-4 text-gray-400"></i>
+            </button>
+
+            <button id="btn-confirm-ride" type="button" class="mt-2 w-full bg-black text-white font-semibold py-3.5 rounded-md text-sm hover:bg-neutral-900 transition">
+              Confirm UberX
+            </button>
+          </div>
+        </div>
+
+        <!-- PASSO 3: PROCURANDO MOTORISTA -->
+        <div id="step-searching" class="hidden text-center my-auto">
+          <h3 class="font-bold text-base text-black">Connecting to a driver...</h3>
+          <p class="text-xs text-gray-500 mt-1">Finding nearby partners</p>
+          <div class="w-full h-1.5 bg-gray-200 rounded-full overflow-hidden my-5">
+            <div class="w-1/3 h-full bg-black uber-loader"></div>
+          </div>
+          <button id="btn-cancel-search" type="button" class="w-full bg-gray-100 text-black font-semibold py-3 rounded-xl text-xs">Cancel</button>
+        </div>
+
+        <!-- PASSO 4: EM VIAGEM -->
+        <div id="step-on-trip" class="hidden my-auto">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+            <div>
+              <span class="text-[11px] font-bold text-emerald-600 uppercase">Heading to destination</span>
+              <h3 id="trip-eta" class="text-base font-bold text-black">Arriving in 5 min</h3>
+            </div>
+            <span id="driver-plate" class="bg-gray-100 border border-gray-300 font-mono font-bold text-xs px-2 py-1 rounded">ABC-1D23</span>
+          </div>
+          <div class="flex items-center justify-between my-4">
+            <div class="flex items-center gap-3">
+              <div id="driver-initials" class="w-11 h-11 rounded-full bg-black text-white flex items-center justify-center font-bold">CM</div>
+              <div>
+                <p id="driver-name" class="font-bold text-sm text-black">Carlos Mendes</p>
+                <p id="driver-car" class="text-xs text-gray-500">Hyundai HB20 Prata</p>
+              </div>
+            </div>
+            <span id="driver-rating" class="text-xs font-bold bg-gray-100 px-2 py-1 rounded-full flex items-center gap-1">
+              <i data-lucide="star" class="w-3 h-3 fill-black"></i> 4.94
+            </span>
+          </div>
+          <div class="w-full bg-gray-100 h-2 rounded-full overflow-hidden">
+            <div id="trip-progress-bar" class="bg-black h-full w-0 transition-all duration-300"></div>
+          </div>
+          <p id="trip-progress-label" class="text-[11px] text-gray-400 text-right mt-1">0%</p>
+        </div>
+
+        <!-- PASSO 5: AVALIAÇÃO FINAL -->
+        <div id="step-rate-trip" class="hidden text-center my-auto">
+          <h3 class="font-bold text-base text-black">You've arrived!</h3>
+          <p class="text-xs text-gray-500 mt-1">Total paid: <strong id="final-price" class="text-black"></strong></p>
+          <div id="star-buttons" class="flex justify-center gap-2 my-4">
+            <button data-star="1" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
+            <button data-star="2" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
+            <button data-star="3" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
+            <button data-star="4" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
+            <button data-star="5" type="button" class="star-btn text-amber-400"><i data-lucide="star" class="w-7 h-7 fill-current"></i></button>
+          </div>
+          <button id="btn-done-trip" type="button" class="w-full bg-black text-white font-bold py-3 rounded-xl text-sm">Done</button>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
