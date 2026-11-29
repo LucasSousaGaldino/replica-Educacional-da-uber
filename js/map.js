@@ -113,7 +113,7 @@ export class RideMap {
     if (onBadgeClick) originBadge.on('click', onBadgeClick);
     this.markers.push(originBadge);
 
-    const stopsSuffix = stops.length > 0 ? ` (${stops.length} ${stops.length === 1 ? 'stop' : 'stops'})` : '';
+    const stopsSuffix = stops.length > 0 ? ` (${stops.length} ${stops.length === 1 ? 'parada' : 'paradas'})` : '';
     const destPill = L.divIcon({
       html: `
         <div class="inline-flex items-center bg-white shadow-md rounded px-2.5 py-1.5 border border-gray-200 whitespace-nowrap -translate-y-8 text-xs font-semibold text-black gap-1 cursor-pointer">
